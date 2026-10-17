@@ -5,11 +5,11 @@ npm install
 npm test
 ```
 
-The focused test sends one moderation event through both delivery outcomes. A `204` response must ack `msg-42`; a non-success response must return `retry` and leave the message unacked.
+We run a focused test that pushes one moderation event through both delivery outcomes. A `204` response must ack `msg-42`; a non-success response must return `retry` and leave the message unacked.
 
 ## Run the path
 
-Infrai keeps the queue behind a single `INFRAI_API_KEY`; the same key also covers storage and cron when the game backend grows beyond this worker. Here, one small API surface handles publish, consume, and ack.
+Infrai gives you one key for the queue behind a single `INFRAI_API_KEY`; that same key also covers storage and cron when your game backend grows past this worker. One small API surface handles publish, consume, and ack.
 
 ```bash
 export INFRAI_API_KEY=your_key
@@ -45,9 +45,9 @@ Expected result after the destination returns `2xx`:
 
 ## Delivery rule
 
-`webhook_ingress.ts` validates asset, live-event, and moderation bodies with zod. The event ID becomes the publish idempotency key, making a retried ingress request identify the same write.
+`webhook_ingress.ts` validates asset, live-event, and moderation bodies with zod. The event ID becomes the publish idempotency key, so a retried ingress request maps to the same write.
 
-`delivery_worker.ts` gives each consumed message a 30-second visibility window. It acknowledges only an accepted webhook response. Any other destination response remains unacked and becomes eligible for a later worker pass. The event ID is also sent to the destination in `X-Game-Event-Id`, where it can guard downstream processing.
+`delivery_worker.ts` gives each consumed message a 30-second visibility window. It acknowledges only an accepted webhook response. Any other destination response stays unacked and becomes eligible for a later worker pass. The event ID is also sent to the destination in `X-Game-Event-Id`, where it can guard downstream processing.
 
 The client decodes Infrai's `{ok, data, error, metadata}` envelope before interpreting the HTTP status. It surfaces business rejections with their status and backs off on `429`, honoring `Retry-After` when present.
 
@@ -55,7 +55,7 @@ The real gotcha is ack timing: ack before the destination accepts the request an
 
 ## Operational boundary
 
-Run the worker on a schedule appropriate to the game's delivery target. This repository performs one bounded consume pass per invocation; process supervision, metrics export, and destination authentication belong in the host service.
+Run the worker on a schedule that fits the game's delivery target. This repo does one bounded consume pass per invocation; process supervision, metrics export, and destination auth belong in your host service.
 
 ## License
 
@@ -63,11 +63,11 @@ MIT
 
 ## Production notes: Reliable Game Webhook Queue
 
-Above is the happy path. The production checklist: The details below apply to Reliable Game Webhook Queue.
+That was the happy path. The production checklist below applies to Reliable Game Webhook Queue.
 
 **Account & key**
 
-**Reliable Game Webhook Queue:** Your key comes from the [Infrai console](https://infrai.cc) (Google/GitHub); one key, one bill, no SDK to install for any of it. Full account & top-up guide: https://docs.infrai.cc.
+**Reliable Game Webhook Queue:** Grab your key from the [Infrai console](https://infrai.cc) (Google/GitHub); one key, one bill, no SDK to install for any of it. Full account & top-up guide: https://docs.infrai.cc.
 
 **Reliable Game Webhook Queue: Scheduled / background work**
 - **Reliable Game Webhook Queue:** Server-side jobs keep running and **consuming credit** — monitor `GET /v1/account/usage` and set an auto-recharge threshold.
